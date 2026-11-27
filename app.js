@@ -3720,17 +3720,110 @@ console.log('[] Date ajoutée :', {
    console.error('[API05] Erreur inattendue :', err05.message);
  }
 
+
+// ==========================================================
+// EXPORT EXCEL — PICK UP
+// ==========================================================
+
+const exportPickupButton = document.getElementById('btn-export-pickup');
+
+if (exportPickupButton) {
+
+  exportPickupButton.addEventListener('click', async () => {
+
+    const dateDebut = document.getElementById('pickup-date-debut')?.value;
+    const dateFin = document.getElementById('pickup-date-fin')?.value;
+
+    // Vérification des dates
+    if (!dateDebut || !dateFin) {
+      alert('Merci de sélectionner une date de début et une date de fin.');
+      return;
+    }
+
+    if (dateDebut > dateFin) {
+      alert('La date de début doit être antérieure ou égale à la date de fin.');
+      return;
+    }
+
+    // État visuel du bouton
+    const originalButtonHTML = exportPickupButton.innerHTML;
+
+    exportPickupButton.disabled = true;
+    exportPickupButton.style.opacity = '0.65';
+    exportPickupButton.style.cursor = 'wait';
+    exportPickupButton.textContent = 'Export en cours...';
+
+    try {
+
+      const params = new URLSearchParams({
+        hotel_id: targetHotelId,
+        date_debut: dateDebut,
+        date_fin: dateFin
+      });
+
+      const response = await fetch(
+        `${API_BASE_URL}/api/v1/pickup/export?${params.toString()}`,
+        {
+          method: 'GET',
+          headers: requestHeaders
+        }
+      );
+
+      if (!response.ok) {
+        let errorMessage = `Erreur serveur : ${response.status}`;
+
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.details || errorData.error || errorMessage;
+        } catch (e) {
+          // Conserve le message HTTP par défaut
+        }
+
+        throw new Error(errorMessage);
+      }
+
+      // Récupération du fichier Excel
+      const blob = await response.blob();
+
+      const fileURL = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = fileURL;
+      link.download = `TarifZen_Pickup_${dateDebut}_${dateFin}.xlsx`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      URL.revokeObjectURL(fileURL);
+
+      console.log('📊 [EXPORT PICKUP] Téléchargement réussi.');
+
+    } catch (error) {
+
+      console.error('[EXPORT PICKUP] Erreur :', error);
+
+      alert(`Impossible de télécharger le fichier Excel : ${error.message}`);
+
+    } finally {
+
+      exportPickupButton.disabled = false;
+      exportPickupButton.style.opacity = '';
+      exportPickupButton.style.cursor = '';
+      exportPickupButton.innerHTML = originalButtonHTML;
+
+    }
+
+  });
+
+} else {
+  console.warn('[EXPORT PICKUP] Bouton introuvable dans la page.');
+}
  
     
     
 
-    
-    
   
-
-    
-
-
 
 // ----------------------------------------------------------
 // API06 — CONCURRENCE
