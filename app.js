@@ -3820,7 +3820,74 @@ if (exportPickupButton) {
   console.warn('[EXPORT PICKUP] Bouton introuvable dans la page.');
 }
  
-    
+// EXPORT EXCEL — CONCURRENCE
+const btnExportCompetition = document.getElementById('btn-export-competition');
+
+if (btnExportCompetition) {
+  btnExportCompetition.addEventListener('click', async () => {
+    const dateDebut = document.getElementById('competition-date-debut').value;
+    const dateFin = document.getElementById('competition-date-fin').value;
+
+    if (!dateDebut || !dateFin) {
+      alert('Merci de sélectionner une date de début et une date de fin.');
+      return;
+    }
+
+    if (dateDebut > dateFin) {
+      alert('La date de début doit être antérieure à la date de fin.');
+      return;
+    }
+
+    const originalHTML = btnExportCompetition.innerHTML;
+
+    try {
+      btnExportCompetition.disabled = true;
+      btnExportCompetition.textContent = 'Export en cours...';
+
+      const response = await fetch(
+        `${API_BASE_URL}/api/v1/competition/export?hotel_id=${encodeURIComponent(targetHotelId)}&date_debut=${encodeURIComponent(dateDebut)}&date_fin=${encodeURIComponent(dateFin)}`,
+        {
+          method: 'GET',
+          headers: requestHeaders
+        }
+      );
+
+      if (!response.ok) {
+        let errorMessage = 'Erreur lors de la génération du fichier Excel.';
+
+        try {
+          const errorData = await response.json();
+          if (errorData.message) {
+            errorMessage = errorData.message;
+          }
+        } catch (e) {}
+
+        throw new Error(errorMessage);
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `TarifZen_Concurrence_${dateDebut}_${dateFin}.xlsx`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(url);
+
+    } catch (error) {
+      console.error('Erreur export Concurrence :', error);
+      alert(error.message || 'Une erreur est survenue pendant l’export.');
+
+    } finally {
+      btnExportCompetition.disabled = false;
+      btnExportCompetition.innerHTML = originalHTML;
+    }
+  });
+}   
     
 
   
