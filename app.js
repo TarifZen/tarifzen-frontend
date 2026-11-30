@@ -4725,6 +4725,7 @@ template.style.setProperty('display', 'none', 'important');
     }
 
     const startEl = block.querySelector('#date-debut');
+    block.setAttribute('data-event-id', event.event_id);
     const endEl = block.querySelector('#date-fin');
     const nameEl = block.querySelector('#text-nom-event');
     const impactEl = block.querySelector('#impact-event');
@@ -4818,6 +4819,8 @@ card.style.alignItems = 'center';
         const endDate = getText('#date-fin');
         const eventName = getText('#text-nom-event');
         const impact = getText('#impact-event');
+        const eventId = card.getAttribute('data-event-id');
+        console.log('[API09] UUID événement à supprimer :', eventId);
 
         const displayFields = {
           '#date-debut-display': startDate,
