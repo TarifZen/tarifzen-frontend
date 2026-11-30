@@ -4792,11 +4792,14 @@ card.style.alignItems = 'center';
 
   
   
-  // Gestion du popup de suppression pour les cartes générées
+
+  // ============================================================
+  // GESTION DU POPUP DE SUPPRESSION DES ÉVÉNEMENTS
+  // ============================================================
   [futureContainer, pastContainer].forEach(container => {
-  container.parentElement?.querySelectorAll(
-    '[data-api09-generated="true"] #btn-delete-event'
-  ).forEach(button => {
+    container.parentElement?.querySelectorAll(
+      '[data-api09-generated="true"] #btn-delete-event'
+    ).forEach(button => {
       if (button.dataset.deletePopupBound === 'true') return;
 
       button.dataset.deletePopupBound = 'true';
@@ -4820,12 +4823,19 @@ card.style.alignItems = 'center';
         const eventName = getText('#text-nom-event');
         const impact = getText('#impact-event');
 
+        // Récupération et stockage de l'UUID Supabase
         const eventId = card.getAttribute('data-event-id');
+
+        if (!eventId) {
+          console.error('[API09] UUID événement introuvable.');
+          return;
+        }
 
         console.log('[API09] UUID événement à supprimer :', eventId);
 
         popup.dataset.eventId = eventId;
-        
+
+        // Remplissage des informations du popup
         const displayFields = {
           '#date-debut-display': startDate,
           '#date-fin-display': endDate,
@@ -4847,6 +4857,36 @@ card.style.alignItems = 'center';
       });
     });
   });
+
+  // ============================================================
+  // CONFIRMATION DE SUPPRESSION — BOUTON POPUP
+  // ============================================================
+  const confirmDeleteButton = document.getElementById('btn-confirm-delete');
+
+  if (
+    confirmDeleteButton &&
+    confirmDeleteButton.dataset.deleteConfirmBound !== 'true'
+  ) {
+    confirmDeleteButton.dataset.deleteConfirmBound = 'true';
+
+    confirmDeleteButton.addEventListener('click', event => {
+      event.preventDefault();
+
+      const popup = document.querySelector('.div-block-75');
+      const eventId = popup?.dataset.eventId;
+
+      if (!eventId) {
+        console.error('[API09] UUID événement manquant.');
+        alert('Impossible d’identifier cet événement.');
+        return;
+      }
+
+      console.log('[API09] UUID prêt pour suppression :', eventId);
+
+      // L'envoi vers Make sera ajouté à l'étape suivante.
+    });
+  }
+
 
 
   
