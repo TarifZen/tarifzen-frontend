@@ -4819,9 +4819,13 @@ card.style.alignItems = 'center';
         const endDate = getText('#date-fin');
         const eventName = getText('#text-nom-event');
         const impact = getText('#impact-event');
+
         const eventId = card.getAttribute('data-event-id');
+
         console.log('[API09] UUID événement à supprimer :', eventId);
 
+        popup.dataset.eventId = eventId;
+        
         const displayFields = {
           '#date-debut-display': startDate,
           '#date-fin-display': endDate,
