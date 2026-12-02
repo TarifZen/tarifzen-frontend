@@ -4858,8 +4858,9 @@ card.style.alignItems = 'center';
     });
   });
 
+
   // ============================================================
-  // CONFIRMATION DE SUPPRESSION — BOUTON POPUP
+  // CONFIRMATION DE SUPPRESSION — MAKE / SUPABASE
   // ============================================================
   const confirmDeleteButton = document.getElementById('btn-confirm-delete');
 
@@ -4869,7 +4870,7 @@ card.style.alignItems = 'center';
   ) {
     confirmDeleteButton.dataset.deleteConfirmBound = 'true';
 
-    confirmDeleteButton.addEventListener('click', event => {
+    confirmDeleteButton.addEventListener('click', async event => {
       event.preventDefault();
 
       const popup = document.querySelector('.div-block-75');
@@ -4881,9 +4882,45 @@ card.style.alignItems = 'center';
         return;
       }
 
-      console.log('[API09] UUID prêt pour suppression :', eventId);
+      confirmDeleteButton.disabled = true;
+      confirmDeleteButton.textContent = 'Suppression...';
 
-      // L'envoi vers Make sera ajouté à l'étape suivante.
+      console.log('[API09] Envoi de la suppression vers Make :', eventId);
+
+      try {
+        const response = await fetch(
+          'https://hook.eu1.make.com/t368dkd5illssp9wtqd64s9r4klav2ob',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              event_id: eventId
+            })
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Erreur HTTP ${response.status}`);
+        }
+
+        console.log('[API09] Demande de suppression transmise à Make.');
+
+        confirmDeleteButton.textContent = 'Supprimé !';
+
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+
+      } catch (error) {
+        console.error('[API09] Erreur suppression :', error);
+
+        alert('Erreur lors de la demande de suppression.');
+
+        confirmDeleteButton.disabled = false;
+        confirmDeleteButton.textContent = 'Confirmer';
+      }
     });
   }
 
