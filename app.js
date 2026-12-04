@@ -4492,11 +4492,11 @@ try {
         dataContainer.appendChild(dataClone);
       });
 
-      // --------------------------------------------------
-      // 10. CONTRÔLE DE L'ALIGNEMENT
+          // --------------------------------------------------
+      // 10. CONTRÔLE DE L'ALIGNEMENT APRÈS AFFICHAGE
       // --------------------------------------------------
 
-      requestAnimationFrame(() => {
+      const checkCompetitionAlignment = () => {
         const generatedDates = [
           ...datesContainer.querySelectorAll(
             ':scope > [data-tz-concurrence-generated="true"]'
@@ -4511,15 +4511,9 @@ try {
 
         const count = Math.min(
           generatedDates.length,
-          generatedRows.length
+          generatedRows.length,
+          3
         );
-
-        if (count === 0) {
-          console.warn(
-            '[API06] Aucune ligne disponible pour contrôler l’alignement.'
-          );
-          return;
-        }
 
         const alignment = Array.from(
           { length: count },
@@ -4544,21 +4538,11 @@ try {
           }
         );
 
-       console.log('📊 [API06] ALIGNEMENT CONCURRENCE — 3 PREMIÈRES LIGNES');
+        console.table(alignment);
+      };
 
-console.log(alignment.slice(0, 3));
-
-console.log('📊 [API06] Contrôle concurrence :', {
-          dates: generatedDates.length,
-          lignesTarifaires: generatedRows.length,
-          hotel: hotelName,
-          concurrents: [
-            competitor1Name,
-            competitor2Name,
-            competitor3Name
-          ],
-          mobile: isMobileCompetition
-        });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(checkCompetitionAlignment);
       });
     }
   }
