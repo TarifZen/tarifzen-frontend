@@ -4544,9 +4544,11 @@ try {
           }
         );
 
-        console.table(alignment);
+       console.log('📊 [API06] ALIGNEMENT CONCURRENCE — 3 PREMIÈRES LIGNES');
 
-        console.log('📊 [API06] Contrôle concurrence :', {
+console.log(alignment.slice(0, 3));
+
+console.log('📊 [API06] Contrôle concurrence :', {
           dates: generatedDates.length,
           lignesTarifaires: generatedRows.length,
           hotel: hotelName,
