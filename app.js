@@ -687,9 +687,31 @@ if (appliedPriceInput) {
     payload.applied_price_change = appliedPriceChange;
   }
 
-  console.log('📤 Envoi action V2 :', payload);
+    console.log('📤 Envoi action V2 :', payload);
 
   try {
+
+    // ==========================================================
+    // SÉCURITÉ — AUTHENTIFICATION SUPABASE
+    // ==========================================================
+    const supabaseClient = window.supabaseClient;
+
+    if (!supabaseClient) {
+      throw new Error('Client Supabase indisponible.');
+    }
+
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const token = sessionData?.session?.access_token;
+
+    if (!token) {
+      throw new Error('Session utilisateur absente ou expirée.');
+    }
+
+  
 
     // ==========================================================
     // API V2 — ENREGISTREMENT DANS recommendation_actions
@@ -697,9 +719,10 @@ if (appliedPriceInput) {
     const response = await fetch(
       'https://tarifzen-backend.onrender.com/api/recommendation-actions',
       {
-        method: 'POST',
+                method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify(payload)
       }
