@@ -4846,72 +4846,96 @@ card.style.alignItems = 'center';
 
 
   // ============================================================
-  // CONFIRMATION DE SUPPRESSION — MAKE / SUPABASE
-  // ============================================================
-  const confirmDeleteButton = document.getElementById('btn-confirm-delete');
+// CONFIRMATION DE SUPPRESSION — BACKEND AUTHENTIFIÉ
+// ============================================================
 
-  if (
-    confirmDeleteButton &&
-    confirmDeleteButton.dataset.deleteConfirmBound !== 'true'
-  ) {
-    confirmDeleteButton.dataset.deleteConfirmBound = 'true';
+const confirmDeleteButton = document.getElementById('btn-confirm-delete');
 
-    confirmDeleteButton.addEventListener('click', async event => {
-      event.preventDefault();
+if (
+  confirmDeleteButton &&
+  confirmDeleteButton.dataset.deleteConfirmBound !== 'true'
+) {
+  confirmDeleteButton.dataset.deleteConfirmBound = 'true';
 
-      const popup = document.querySelector('.div-block-75');
-      const eventId = popup?.dataset.eventId;
+  confirmDeleteButton.addEventListener('click', async event => {
+    event.preventDefault();
 
-      if (!eventId) {
-        console.error('[API09] UUID événement manquant.');
-        alert('Impossible d’identifier cet événement.');
-        return;
+    const popup = document.querySelector('.div-block-75');
+    const eventId = popup?.dataset.eventId;
+
+    if (!eventId) {
+      console.error('[API09] UUID événement manquant.');
+      alert('Impossible d’identifier cet événement.');
+      return;
+    }
+
+    confirmDeleteButton.disabled = true;
+    confirmDeleteButton.textContent = 'Suppression...';
+
+    try {
+      // Récupération de la session Supabase actuelle
+      const supabaseClient = window.supabaseClient;
+
+      if (!supabaseClient) {
+        throw new Error('Client Supabase indisponible.');
       }
 
-      confirmDeleteButton.disabled = true;
-      confirmDeleteButton.textContent = 'Suppression...';
+      const {
+        data: sessionData,
+        error: sessionError
+      } = await supabaseClient.auth.getSession();
 
-      console.log('[API09] Envoi de la suppression vers Make :', eventId);
+      if (sessionError) throw sessionError;
 
-      try {
-        const response = await fetch(
-          'https://hook.eu1.make.com/t368dkd5illssp9wtqd64s9r4klav2ob',
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              event_id: eventId
-            })
+      const accessToken = String(
+        sessionData?.session?.access_token || ''
+      ).trim();
+
+      if (!accessToken) {
+        throw new Error('Session expirée ou utilisateur non connecté.');
+      }
+
+      // Suppression authentifiée via le backend
+      const response = await fetch(
+        `${API_BASE_URL}/api/v1/events/${encodeURIComponent(eventId)}`,
+        {
+          method: 'DELETE',
+          headers: {
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${accessToken}`
           }
-        );
-
-        if (!response.ok) {
-          throw new Error(`Erreur HTTP ${response.status}`);
         }
+      );
 
-        console.log('[API09] Demande de suppression transmise à Make.');
+      if (!response.ok) {
+        let errorMessage = `Erreur HTTP ${response.status}`;
 
-        confirmDeleteButton.textContent = 'Supprimé !';
+        try {
+          const result = await response.json();
+          if (result?.error) errorMessage = result.error;
+        } catch (_) {}
 
-        setTimeout(() => {
-          window.location.reload();
-        }, 1000);
-
-      } catch (error) {
-        console.error('[API09] Erreur suppression :', error);
-
-        alert('Erreur lors de la demande de suppression.');
-
-        confirmDeleteButton.disabled = false;
-        confirmDeleteButton.textContent = 'Confirmer';
+        throw new Error(errorMessage);
       }
-    });
-  }
 
+      console.log('[API09] Événement supprimé via le backend :', eventId);
 
+      confirmDeleteButton.textContent = 'Supprimé !';
 
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+
+    } catch (error) {
+      console.error('[API09] Erreur suppression :', error);
+
+      alert(`Erreur lors de la suppression : ${error.message}`);
+
+      confirmDeleteButton.disabled = false;
+      confirmDeleteButton.textContent = 'Confirmer';
+    }
+  });
+}
   
   const emptyFuture = document.getElementById('empty-events-future');
   const emptyPast = document.getElementById('empty-events-past');
