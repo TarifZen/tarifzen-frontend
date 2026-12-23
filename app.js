@@ -2714,8 +2714,13 @@ const shortMsgEl = newCard.querySelector(
 );
 
 if (shortMsgEl) {
+  const safeShortMessage = String(item.short_message || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
   shortMsgEl.innerHTML =
-    `<span class="reco-short-message-inner">${formatShortMessage(item.short_message)}</span>`;
+    `<span class="reco-short-message-inner">${formatShortMessage(safeShortMessage)}</span>`;
 }
 
     // ============================================================
